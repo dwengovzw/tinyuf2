@@ -17,3 +17,6 @@ __pycache__/
 /test/hil/local.json
 lib/agentrc
 /.agentrc/
+
+# per-board build output
+build-*/
