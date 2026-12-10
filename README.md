@@ -2,6 +2,56 @@
 
 [![License](https://img.shields.io/badge/license-MIT-brightgreen.svg)](https://opensource.org/licenses/MIT)[![Build Status](https://github.com/adafruit/tinyuf2/workflows/Build/badge.svg)](https://github.com/adafruit/tinyuf2/actions)![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/adafruit/tinyuf2?utm_source=oss&utm_medium=github&utm_campaign=adafruit%2Ftinyuf2&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)[![Greptile: The War on Bugs](https://www.greptile.com/badge.svg)](https://www.greptile.com/?utm_source=oss_badge&utm_medium=readme&utm_campaign=greptile_for_open_source)
 
+> **Dwenguino fork.** This is Dwengo's fork of [adafruit/tinyuf2](https://github.com/adafruit/tinyuf2). It adds the
+> UF2 bootloader for the **Dwenguino v3** (ESP32-S3, 8 MB flash). Everything else is upstream TinyUF2, kept in sync
+> with Adafruit's `master`. See [Dwenguino v3](#dwenguino-v3) below; the rest of this README is upstream's.
+
+## Dwenguino v3
+
+The board definition is in [`ports/espressif/boards/dwenguino_v3`](ports/espressif/boards/dwenguino_v3). With the
+bootloader installed, the Dwenguino shows up as a USB drive named `DWENGUINO3`; copy a `.uf2` file onto it to install
+a program.
+
+### Enter UF2 mode
+
+Press reset, then press the **S** button within half a second (or hold **S** while pressing reset). The board also
+enters UF2 mode when it has no valid program yet. The board has no status LED for the bootloader, so watch for the
+`DWENGUINO3` drive.
+
+Holding the **C** button (GPIO0) while pressing reset starts the ESP32-S3 ROM serial bootloader instead. Use that to
+install or repair TinyUF2 itself.
+
+### Build and flash the bootloader
+
+Install [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/get-started/) (TinyUF2 is tested
+with v6.1), then from the repository root:
+
+```
+git submodule update --init
+. "$IDF_PATH/export.sh"
+idf.py -C ports/espressif -B build-dwenguino_v3 -DBOARD=dwenguino_v3 build
+idf.py -C ports/espressif -B build-dwenguino_v3 -DBOARD=dwenguino_v3 -p /dev/ttyACM0 flash
+```
+
+The images, including `combined.bin` (all images merged at offset 0), land in `ports/espressif/_bin/dwenguino_v3`.
+To flash only that file: `esptool --chip esp32s3 write-flash 0x0 combined.bin`.
+
+### Make a UF2 file for your program
+
+Convert the application `.bin` with [`uf2conv.py`](https://github.com/microsoft/uf2/blob/master/utils/uf2conv.py),
+base address `0x00` and family `ESP32S3`:
+
+```
+uf2conv.py firmware.bin -c -b 0x00 -f ESP32S3
+```
+
+### Status
+
+- The USB ID `0x303A:0x7002` is a placeholder until Dwengo's own product ID is approved; don't ship boards with it.
+- There is no double-reset circuit, so double-tapping reset does not enter UF2 mode; use the S button.
+
+## About TinyUF2
+
 This repo is cross-platform UF2 Bootloader projects for MCUs based on [TinyUSB](https://github.com/hathach/tinyusb)
 
 ```
