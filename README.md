@@ -28,10 +28,14 @@ with v6.1), then from the repository root:
 
 ```
 git submodule update --init
-. "$IDF_PATH/export.sh"
+. ~/esp/esp-idf/export.sh   # use the folder where you installed ESP-IDF
 idf.py -C ports/espressif -B build-dwenguino_v3 -DBOARD=dwenguino_v3 build
 idf.py -C ports/espressif -B build-dwenguino_v3 -DBOARD=dwenguino_v3 -p /dev/ttyACM0 flash
 ```
+
+Run the `export.sh` line in every new terminal before using `idf.py`; it sets `IDF_PATH` and puts `idf.py` on your
+`PATH`. `~/esp/esp-idf` is the default install folder in Espressif's guide; if you installed ESP-IDF elsewhere, use
+that path instead.
 
 The images, including `combined.bin` (all images merged at offset 0), land in `ports/espressif/_bin/dwenguino_v3`.
 To flash only that file: `esptool --chip esp32s3 write-flash 0x0 combined.bin`.
