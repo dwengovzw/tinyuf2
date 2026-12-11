@@ -56,7 +56,7 @@
 // TODO: replace the Espressif placeholder pair once the product PID is approved.
 // Do not ship these placeholder IDs as Dwenguino v3 product IDs.
 #define USB_VID           0x303A
-#define USB_PID           0x7002
+#define USB_PID           0x844A
 #define USB_MANUFACTURER  "Dwengo"
 #define USB_PRODUCT       "Dwenguino v3"
 
